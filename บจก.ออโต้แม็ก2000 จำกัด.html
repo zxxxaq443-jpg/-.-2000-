@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บริษัท ออโต้แม็กซ์ 2000 จำกัด — ระบบร้านยาง & ล้อแม็ก</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .custom-dropdown-menu {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px) scaleY(0.96);
+      transform-origin: top;
+      pointer-events: none;
+      transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.35s ease,
+                  transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .custom-dropdown-menu.open {
+      max-height: 320px;
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+      pointer-events: auto;
+    }
+
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-smooth {
+      animation: cardSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-smooth {
+      animation: viewFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* โหมดพิมพ์กระดาษ QR Code แปะหน้าร้าน */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      #qrPrintPoster {
+        box-shadow: none !important;
+        border: 2px solid #dc2626 !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-neutral-100 text-neutral-900 min-h-screen">
+
+  <!-- แถบหัวเว็บโทนดำ-แดง พร้อมโลโก้ใหญ่ชัดเจน -->
+  <header class="no-print bg-neutral-950 border-b-2 border-red-600 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <img src="38698.png" alt="AutoMax 2000" class="h-16 md:h-20 w-auto max-w-none object-contain shrink-0" />
+        <div>
+          <div class="font-bold text-xl tracking-wide text-red-500">บริษัท ออโต้แม็กซ์ 2000 จำกัด</div>
+          <div class="text-xs text-neutral-300">ยางใหม่ • แม็กซ์ • ล้อแม็ก • ตั้งศูนย์ • ถ่วงล้อ</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchView('shop')" id="btnShop" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white shadow transition">
+          หน้าคอมร้าน (รับข้อมูล & คิดเงิน)
+        </button>
+        <button onclick="switchView('customer')" id="btnCustomer" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-neutral-200 hover:bg-neutral-700 transition">
+          หน้าลูกค้าสแกน QR
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. หน้าคอมร้าน ==================== -->
+  <main id="shopView" class="view-smooth max-w-6xl mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- กล่อง QR Code สำหรับพิมพ์แปะกระดาษหน้าร้าน -->
+    <section class="bg-white border border-red-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-red-600">QR Code สำหรับพิมพ์แปะกระดาษหน้าร้าน</h2>
+          <p class="text-xs text-neutral-500">ให้ลูกค้าสแกนด้วยกล้องมือถือเพื่อเข้าหน้ากรอกประวัติ ชื่อ-นามสกุล ทะเบียนรถ เบอร์ติดต่อ เลขบัตรฯ และที่อยู่ปัจจุบัน</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchView('customer')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition">
+            ทดสอบเปิดหน้าลูกค้า
+          </button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow transition">
+            พิมพ์กระดาษ QR Code
+          </button>
+        </div>
+      </div>
+
+      <div class="no-print bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        <label class="text-xs font-semibold text-neutral-700 shrink-0">ลิงก์หน้าเว็บของร้าน:</label>
+        <input id="qrUrlInput" type="text" oninput="updateQRCode()" placeholder="ใส่ลิงก์เว็บจริง เช่น https://your-site.github.io/automax2000index.html" class="flex-1 bg-white border border-neutral-300 focus:border-red-500 rounded-lg px-3 py-2 text-xs text-neutral-900 outline-none" />
+        <button onclick="useCurrentOriginUrl()" class="px-3 py-2 rounded-lg text-xs font-bold bg-neutral-800 hover:bg-neutral-700 text-white shrink-0 transition">
+          ใช้ลิงก์ปัจจุบัน
+        </button>
+      </div>
+
+      <!-- โปสเตอร์ QR Code ที่พร้อมพิมพ์ลงกระดาษ -->
+      <div id="qrPrintPoster" class="bg-neutral-50 border border-neutral-200 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-center gap-6">
+        <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm shrink-0">
+          <div id="qrcodeBox" class="w-40 h-40 flex items-center justify-center"></div>
+        </div>
+        <div class="text-center md:text-left space-y-2 max-w-md">
+          <div class="text-xs font-bold uppercase tracking-wider text-red-600">SCAN TO CHECK-IN</div>
+          <div class="text-xl font-black text-neutral-900">บจก. ออโต้แม็กซ์ 2000</div>
+          <p class="text-sm text-neutral-700">สแกน QR Code เพื่อกรอกประวัติลูกค้า ชื่อจริง-นามสกุล ทะเบียนรถ เบอร์ติดต่อ เลขบัตรประชาชน และที่อยู่อาศัยปัจจุบัน</p>
+          <div id="qrTargetPreview" class="text-[11px] text-neutral-500 break-all bg-white border border-neutral-200 rounded-lg px-3 py-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- แถบเลือกขนาดยางแบบ Custom Dropdown กางนุ่มๆ -->
+    <section class="no-print bg-neutral-900 rounded-2xl p-5 md:p-6 shadow-md space-y-4">
+      <div class="text-white font-bold text-lg">ระบุขนาดยางที่ต้องการ / เช็กสเปกล้อแม็กขอบ 14–20</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="relative dropdown-wrapper" data-key="width">
+          <button type="button" onclick="toggleDropdown('width')" class="w-full bg-white hover:bg-neutral-50 text-neutral-900 rounded-xl px-4 py-3 flex items-center justify-between text-sm font-semibold shadow-sm transition">
+            <span class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-neutral-200 text-neutral-700 text-[11px] font-bold flex items-center justify-center">01</span>
+              <span id="label-width">หน้ากว้าง (ทั้งหมด)</span>
+            </span>
+            <svg id="arrow-width" class="w-4 h-4 text-neutral-500 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="menu-width" class="custom-dropdown-menu absolute left-0 right-0 mt-1.5 bg-white border border-neutral-200 rounded-xl shadow-2xl z-40">
+            <div class="p-2 border-b border-neutral-100">
+              <input type="text" placeholder="ค้นหา" oninput="filterMenuOptions('width', this.value)" class="w-full bg-neutral-50 border border-neutral-200 focus:border-red-500 rounded-lg px-3 py-1.5 text-sm text-neutral-900 outline-none" />
+            </div>
+            <div id="list-width" class="max-h-56 overflow-y-auto py-1 text-sm text-neutral-800"></div>
+          </div>
+        </div>
+
+        <div class="relative dropdown-wrapper" data-key="ratio">
+          <button type="button" onclick="toggleDropdown('ratio')" class="w-full bg-white hover:bg-neutral-50 text-neutral-900 rounded-xl px-4 py-3 flex items-center justify-between text-sm font-semibold shadow-sm transition">
+            <span class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-neutral-200 text-neutral-700 text-[11px] font-bold flex items-center justify-center">02</span>
+              <span id="label-ratio">แก้มยาง (ทั้งหมด)</span>
+            </span>
+            <svg id="arrow-ratio" class="w-4 h-4 text-neutral-500 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="menu-ratio" class="custom-dropdown-menu absolute left-0 right-0 mt-1.5 bg-white border border-neutral-200 rounded-xl shadow-2xl z-40">
+            <div class="p-2 border-b border-neutral-100">
+              <input type="text" placeholder="ค้นหา" oninput="filterMenuOptions('ratio', this.value)" class="w-full bg-neutral-50 border border-neutral-200 focus:border-red-500 rounded-lg px-3 py-1.5 text-sm text-neutral-900 outline-none" />
+            </div>
+            <div id="list-ratio" class="max-h-56 overflow-y-auto py-1 text-sm text-neutral-800"></div>
+          </div>
+        </div>
+
+        <div class="relative dropdown-wrapper" data-key="rim">
+          <button type="button" onclick="toggleDropdown('rim')" class="w-full bg-white hover:bg-neutral-50 text-neutral-900 rounded-xl px-4 py-3 flex items-center justify-between text-sm font-semibold shadow-sm transition">
+            <span class="flex items-center gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-neutral-200 text-neutral-700 text-[11px] font-bold flex items-center justify-center">03</span>
+              <span id="label-rim">กระทะล้อ / ขอบ (ทั้งหมด)</span>
+            </span>
+            <svg id="arrow-rim" class="w-4 h-4 text-neutral-500 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="menu-rim" class="custom-dropdown-menu absolute left-0 right-0 mt-1.5 bg-white border border-neutral-200 rounded-xl shadow-2xl z-40">
+            <div class="p-2 border-b border-neutral-100">
+              <input type="text" placeholder="ค้นหา" oninput="filterMenuOptions('rim', this.value)" class="w-full bg-neutral-50 border border-neutral-200 focus:border-red-500 rounded-lg px-3 py-1.5 text-sm text-neutral-900 outline-none" />
+            </div>
+            <div id="list-rim" class="max-h-56 overflow-y-auto py-1 text-sm text-neutral-800"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- โซนแสดงตัวกรอง + เรียงตาม + การ์ดสินค้า -->
+    <section class="no-print bg-white border border-neutral-200 rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+        <div id="activeChips" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="space-y-4">
+          <div class="relative dropdown-wrapper" data-key="sort">
+            <button type="button" onclick="toggleDropdown('sort')" class="w-full bg-white hover:bg-neutral-50 border border-neutral-300 text-neutral-900 rounded-xl px-4 py-2.5 flex items-center justify-between text-sm font-medium transition">
+              <span id="label-sort">แนะนำ</span>
+              <svg id="arrow-sort" class="w-4 h-4 text-neutral-500 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="menu-sort" class="custom-dropdown-menu absolute left-0 right-0 mt-1.5 bg-white border border-neutral-200 rounded-xl shadow-2xl z-30">
+              <div class="p-2 border-b border-neutral-100">
+                <input type="text" placeholder="ค้นหา" oninput="filterMenuOptions('sort', this.value)" class="w-full bg-neutral-50 border border-neutral-200 focus:border-red-500 rounded-lg px-3 py-1.5 text-sm text-neutral-900 outline-none" />
+              </div>
+              <div id="list-sort" class="py-1 text-sm text-neutral-800"></div>
+            </div>
+          </div>
+
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4 space-y-2.5">
+            <div class="font-bold text-sm text-neutral-800">คุณสมบัติ</div>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+              <input type="checkbox" value="ตอบสนองเร็ว" onchange="renderCatalog()" class="prop-check rounded accent-red-600" />
+              <span>ตอบสนองเร็ว</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+              <input type="checkbox" value="นุ่มเงียบ" onchange="renderCatalog()" class="prop-check rounded accent-red-600" />
+              <span>นุ่มเงียบ</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+              <input type="checkbox" value="บรรทุกหนัก" onchange="renderCatalog()" class="prop-check rounded accent-red-600" />
+              <span>บรรทุกหนัก</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+              <input type="checkbox" value="ประหยัดน้ำมัน" onchange="renderCatalog()" class="prop-check rounded accent-red-600" />
+              <span>ประหยัดน้ำมัน</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs text-neutral-700 cursor-pointer">
+              <input type="checkbox" value="ยึดเกาะถนน" onchange="renderCatalog()" class="prop-check rounded accent-red-600" />
+              <span>ยึดเกาะถนน</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="catalogGrid" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- คิวลูกค้าที่สแกน QR เข้ามา -->
+    <section class="no-print bg-white border border-neutral-200 rounded-2xl p-5 space-y-3 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-red-600">คิวลูกค้าที่สแกนกรอกข้อมูลเข้ามา</h2>
+        <button onclick="clearQueue()" class="text-xs text-neutral-500 hover:text-red-600">ล้างคิว</button>
+      </div>
+      <div id="customerQueue" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ฟอร์มคิดเงิน & หักเทิร์น -->
+    <section class="no-print grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white border border-neutral-200 rounded-2xl p-5 space-y-4 shadow-sm">
+        <h2 class="text-lg font-bold text-red-600">บันทึกบิลขาย & หักเทิร์น</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">ชื่อจริง – นามสกุล ลูกค้า</label>
+            <input id="bName" type="text" placeholder="เช่น สมชาย ใจดี" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">ทะเบียนรถ</label>
+            <input id="bPlate" type="text" placeholder="เช่น 1กข 1234" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">เบอร์ติดต่อ</label>
+            <input id="bPhone" type="text" placeholder="เช่น 08x-xxx-xxxx" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">เลขบัตรประชาชน</label>
+            <input id="bIdCard" type="text" placeholder="เลข 13 หลัก" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs text-neutral-600 font-medium">ที่อยู่อาศัย ณ ปัจจุบัน</label>
+            <input id="bAddress" type="text" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">รุ่นรถ / เลขไมล์</label>
+            <input id="bCar" type="text" placeholder="เช่น Camry / 85,000 กม." class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">ล้อแม็ก / ยาง (ยี่ห้อ - รุ่น - ขอบ)</label>
+            <input id="bItem" type="text" placeholder="เช่น แม็กขอบ 17 + ยาง 215/55R17" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">ราคาขายรวม (บาท)</label>
+            <input id="bPrice" type="number" value="0" oninput="calcBill()" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-600 font-medium">หักเทิร์นของเก่า (บาท)</label>
+            <input id="bTrade" type="number" value="0" oninput="calcBill()" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between bg-neutral-50 border border-neutral-200 rounded-xl p-4 gap-3">
+          <div>
+            <span class="text-xs text-neutral-600">วิธีจ่าย:</span>
+            <select id="bPay" class="ml-2 bg-white border border-neutral-300 rounded-lg px-3 py-1.5 text-sm text-neutral-900">
+              <option value="เงินสด">เงินสด</option>
+              <option value="สแกนโอน">สแกนโอน</option>
+              <option value="บัตรเครดิต">บัตรเครดิต</option>
+            </select>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-neutral-500">ยอดสุทธิ</div>
+            <div id="bNet" class="text-2xl font-black text-red-600">0 บาท</div>
+          </div>
+        </div>
+
+        <button onclick="saveBill()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-xl transition">
+          + บันทึกบิลขายวันนี้
+        </button>
+      </div>
+
+      <div class="bg-white border border-neutral-200 rounded-2xl p-5 space-y-3 shadow-sm">
+        <h2 class="text-lg font-bold text-red-600">สรุปยอดวันนี้</h2>
+        <div class="bg-neutral-50 p-3.5 rounded-xl flex justify-between border border-neutral-200">
+          <span class="text-sm text-neutral-600">เงินสด</span>
+          <span id="sumCash" class="font-bold text-emerald-600">0 บาท</span>
+        </div>
+        <div class="bg-neutral-50 p-3.5 rounded-xl flex justify-between border border-neutral-200">
+          <span class="text-sm text-neutral-600">สแกนโอน</span>
+          <span id="sumTransfer" class="font-bold text-sky-600">0 บาท</span>
+        </div>
+        <div class="bg-neutral-50 p-3.5 rounded-xl flex justify-between border border-neutral-200">
+          <span class="text-sm text-neutral-600">บัตรเครดิต</span>
+          <span id="sumCard" class="font-bold text-red-600">0 บาท</span>
+        </div>
+        <div id="billHistory" class="space-y-2 pt-2 max-h-60 overflow-y-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 2. หน้าลูกค้าสแกน QR ==================== -->
+  <main id="customerView" class="no-print view-smooth hidden max-w-xl mx-auto p-4 md:p-6">
+    <div class="bg-white border border-neutral-200 rounded-2xl p-6 space-y-4 shadow-sm">
+      <div class="text-center space-y-1">
+        <div class="text-red-600 font-black text-xl">บริษัท ออโต้แม็กซ์ 2000 จำกัด</div>
+        <p class="text-xs text-neutral-500">กรอกข้อมูลประวัติและรายการที่ต้องการ ข้อมูลจะส่งไปที่เครื่องหน้าร้านทันที</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-neutral-700 font-medium">ชื่อจริง – นามสกุล *</label>
+          <input id="cName" type="text" placeholder="กรอกชื่อจริงและนามสกุล" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-neutral-700 font-medium">ทะเบียนรถ *</label>
+            <input id="cPlate" type="text" placeholder="เช่น 2กค 5555" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-700 font-medium">เบอร์ติดต่อ *</label>
+            <input id="cPhone" type="tel" placeholder="เช่น 0812345678" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-neutral-700 font-medium">เลขบัตรประชาชน</label>
+            <input id="cIdCard" type="text" maxlength="17" placeholder="เลขบัตรประชาชน 13 หลัก" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-neutral-700 font-medium">เลขไมล์ปัจจุบัน (กม.)</label>
+            <input id="cMileage" type="number" placeholder="เช่น 65000" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-neutral-700 font-medium">ที่อยู่อาศัย ณ ปัจจุบัน</label>
+          <textarea id="cAddress" rows="2" placeholder="กรอกที่อยู่ปัจจุบัน (บ้านเลขที่ หมู่/ซอย ถนน ตำบล อำเภอ จังหวัด)" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="text-xs text-neutral-700 font-medium">รุ่นรถ</label>
+          <input id="cCar" type="text" placeholder="เช่น Toyota Camry / Honda Civic" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none" />
+        </div>
+
+        <div>
+          <label class="text-xs text-neutral-700 font-medium">มาเปลี่ยนยาง / ล้อแม็กยี่ห้ออะไร หรือสนใจอะไร</label>
+          <textarea id="cNote" rows="2" placeholder="เช่น เปลี่ยนยาง 215/55R17 หรือดูล้อแม็กขอบ 17 เทิร์นล้อเดิม" class="w-full mt-1 bg-white border border-neutral-300 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-sm text-neutral-900 outline-none"></textarea>
+        </div>
+      </div>
+
+      <button onclick="sendCustomerForm()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-xl transition">
+        ส่งข้อมูลเข้าเครื่องร้าน
+      </button>
+      <div id="cStatus" class="text-center text-sm text-emerald-600 font-semibold"></div>
+    </div>
+  </main>
+
+  <script>
+    const KEY_QUEUE = 'automax2000_queue_v2';
+    const KEY_BILLS = 'automax2000_bills_v2';
+    const KEY_QR_URL = 'automax2000_qr_url_v1';
+    let qrInstance = null;
+
+    function buildCustomerUrl(baseUrl) {
+      const clean = (baseUrl || '').trim();
+      if (!clean) return window.location.href.split('?')[0] + '?view=customer';
+      try {
+        const u = new URL(clean, window.location.href);
+        u.searchParams.set('view', 'customer');
+        return u.toString();
+      } catch {
+        return clean + (clean.includes('?') ? '&' : '?') + 'view=customer';
+      }
+    }
+
+    function updateQRCode() {
+      const inputEl = document.getElementById('qrUrlInput');
+      const rawUrl = inputEl.value.trim();
+      localStorage.setItem(KEY_QR_URL, rawUrl);
+      const targetUrl = buildCustomerUrl(rawUrl);
+      document.getElementById('qrTargetPreview').innerText = 'ลิงก์ปลายทางเมื่อสแกน: ' + targetUrl;
+
+      const box = document.getElementById('qrcodeBox');
+      box.innerHTML = '';
+      qrInstance = new QRCode(box, {
+        text: targetUrl,
+        width: 152,
+        height: 152,
+        colorDark: '#111827',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function useCurrentOriginUrl() {
+      const current = window.location.href.split('?')[0];
+      document.getElementById('qrUrlInput').value = current;
+      updateQRCode();
+    }
+
+    // ==================== Custom Dropdown ====================
+    const DROPDOWN_OPTIONS = {
+      width: [
+        { value: '', label: 'ทั้งหมด' },
+        { value: '165', label: '165' },
+        { value: '175', label: '175' },
+        { value: '185', label: '185' },
+        { value: '195', label: '195' },
+        { value: '205', label: '205' },
+        { value: '215', label: '215' },
+        { value: '225', label: '225' },
+        { value: '235', label: '235' },
+        { value: '245', label: '245' },
+        { value: '265', label: '265' }
+      ],
+      ratio: [
+        { value: '', label: 'ทั้งหมด' },
+        { value: '40', label: '40' },
+        { value: '45', label: '45' },
+        { value: '50', label: '50' },
+        { value: '55', label: '55' },
+        { value: '60', label: '60' },
+        { value: '65', label: '65' },
+        { value: '70', label: '70' }
+      ],
+      rim: [
+        { value: '', label: 'ทั้งหมด' },
+        { value: '14', label: '14' },
+        { value: '15', label: '15' },
+        { value: '16', label: '16' },
+        { value: '17', label: '17' },
+        { value: '18', label: '18' },
+        { value: '20', label: '20' }
+      ],
+      sort: [
+        { value: 'default', label: 'แนะนำ' },
+        { value: 'price-desc', label: 'ราคา สูงไปต่ำ' },
+        { value: 'price-asc', label: 'ราคา ต่ำไปสูง' },
+        { value: 'name-asc', label: 'ชื่อ ก-ฮ' }
+      ]
+    };
+
+    const state = { width: '', ratio: '', rim: '', sort: 'default' };
+
+    const TIRES_DB = [
+      { id: 1, brand: 'YOKOHAMA', model: 'BlueEarth ES32', size: '215/55R17', w: '215', r: '55', rim: '17', price: 3790, props: ['ประหยัดน้ำมัน', 'นุ่มเงียบ'] },
+      { id: 2, brand: 'BRIDGESTONE', model: 'Turanza T005A', size: '215/55R17', w: '215', r: '55', rim: '17', price: 6150, props: ['นุ่มเงียบ', 'ยึดเกาะถนน'] },
+      { id: 3, brand: 'MICHELIN', model: 'Primacy 4+', size: '205/55R16', w: '205', r: '55', rim: '16', price: 4490, props: ['นุ่มเงียบ', 'ยึดเกาะถนน', 'ประหยัดน้ำมัน'] },
+      { id: 4, brand: 'DUNLOP', model: 'SP Sport LM705', size: '175/65R14', w: '175', r: '65', rim: '14', price: 1890, props: ['นุ่มเงียบ', 'ประหยัดน้ำมัน'] },
+      { id: 5, brand: 'GT RADIAL', model: 'Champiro SX2', size: '195/50R15', w: '195', r: '50', rim: '15', price: 2290, props: ['ตอบสนองเร็ว', 'ยึดเกาะถนน'] },
+      { id: 6, brand: 'TOYO TIRES', model: 'Proxes CR1', size: '225/45R18', w: '225', r: '45', rim: '18', price: 4850, props: ['ตอบสนองเร็ว', 'นุ่มเงียบ', 'ยึดเกาะถนน'] }
+    ];
+
+    function buildDropdownLists() {
+      Object.keys(DROPDOWN_OPTIONS).forEach(key => renderDropdownItems(key, ''));
+    }
+
+    function renderDropdownItems(key, keyword) {
+      const container = document.getElementById(`list-${key}`);
+      const kw = keyword.trim().toLowerCase();
+      const items = DROPDOWN_OPTIONS[key].filter(opt => opt.label.toLowerCase().includes(kw));
+
+      container.innerHTML = items.map(opt => {
+        const selected = state[key] === opt.value;
+        return `
+          <button type="button" onclick="selectOption('${key}', '${opt.value}', '${opt.label}')"
+            class="w-full px-4 py-2 text-left flex items-center justify-between hover:bg-neutral-100 transition ${selected ? 'bg-neutral-100 font-bold text-neutral-950' : 'text-neutral-700'}">
+            <span>${opt.label}</span>
+            ${selected ? '<span class="text-red-600 font-bold">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterMenuOptions(key, keyword) {
+      renderDropdownItems(key, keyword);
+    }
+
+    function toggleDropdown(key) {
+      const targetMenu = document.getElementById(`menu-${key}`);
+      const targetArrow = document.getElementById(`arrow-${key}`);
+      const isOpening = !targetMenu.classList.contains('open');
+      closeAllDropdowns();
+      if (isOpening) {
+        targetMenu.classList.add('open');
+        targetArrow.classList.add('rotate-180');
+      }
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll('.custom-dropdown-menu').forEach(m => m.classList.remove('open'));
+      document.querySelectorAll('[id^="arrow-"]').forEach(a => a.classList.remove('rotate-180'));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown-wrapper')) closeAllDropdowns();
+    });
+
+    function selectOption(key, value, label) {
+      state[key] = value;
+      const defaultLabels = {
+        width: 'หน้ากว้าง (ทั้งหมด)',
+        ratio: 'แก้มยาง (ทั้งหมด)',
+        rim: 'กระทะล้อ / ขอบ (ทั้งหมด)',
+        sort: 'แนะนำ'
+      };
+      document.getElementById(`label-${key}`).innerText = value ? label : defaultLabels[key];
+      buildDropdownLists();
+      closeAllDropdowns();
+      renderCatalog();
+    }
+
+    function clearFilterKey(key) {
+      selectOption(key, '', '');
+    }
+
+    function resetAllFilters() {
+      state.width = '';
+      state.ratio = '';
+      state.rim = '';
+      state.sort = 'default';
+      document.getElementById('label-width').innerText = 'หน้ากว้าง (ทั้งหมด)';
+      document.getElementById('label-ratio').innerText = 'แก้มยาง (ทั้งหมด)';
+      document.getElementById('label-rim').innerText = 'กระทะล้อ / ขอบ (ทั้งหมด)';
+      document.getElementById('label-sort').innerText = 'แนะนำ';
+      document.querySelectorAll('.prop-check').forEach(c => c.checked = false);
+      buildDropdownLists();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const checkedProps = Array.from(document.querySelectorAll('.prop-check:checked')).map(c => c.value);
+      const chips = [];
+      if (state.width) chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-800 font-medium">หน้ากว้าง: ${state.width} <button onclick="clearFilterKey('width')" class="text-red-600 font-bold">✕</button></span>`);
+      if (state.ratio) chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-800 font-medium">แก้มยาง: ${state.ratio} <button onclick="clearFilterKey('ratio')" class="text-red-600 font-bold">✕</button></span>`);
+      if (state.rim) chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-800 font-medium">กระทะล้อ: ${state.rim} <button onclick="clearFilterKey('rim')" class="text-red-600 font-bold">✕</button></span>`);
+      checkedProps.forEach(p => {
+        chips.push(`<span class="px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 font-medium">${p}</span>`);
+      });
+      if (chips.length) {
+        chips.push(`<button onclick="resetAllFilters()" class="text-red-600 hover:underline font-bold ml-1">ล้างทั้งหมด</button>`);
+      } else {
+        chips.push(`<span class="text-neutral-400">แสดงยางและล้อแม็กทั้งหมด (กดเลือกขนาดด้านบนเพื่อกรอง)</span>`);
+      }
+      document.getElementById('activeChips').innerHTML = chips.join('');
+
+      let list = TIRES_DB.filter(item => {
+        if (state.width && item.w !== state.width) return false;
+        if (state.ratio && item.r !== state.ratio) return false;
+        if (state.rim && item.rim !== state.rim) return false;
+        if (checkedProps.length && !checkedProps.every(p => item.props.includes(p))) return false;
+        return true;
+      });
+
+      if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      if (state.sort === 'name-asc') list.sort((a, b) => a.brand.localeCompare(b.brand));
+
+      const grid = document.getElementById('catalogGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-2 bg-neutral-50 border border-dashed border-neutral-300 rounded-xl p-8 text-center text-xs text-neutral-500 card-smooth">ไม่พบยางขนาดที่เลือก ลองกด "ล้างทั้งหมด" เพื่อดูรายการทั้งหมดครับ</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((t, idx) => `
+        <div style="animation-delay: ${idx * 55}ms" class="card-smooth bg-white border border-neutral-200 hover:border-red-500 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-sm transition-colors">
+          <div>
+            <div class="text-xs font-black tracking-wider text-neutral-500 uppercase">${t.brand}</div>
+            <div class="font-bold text-base text-neutral-900 mt-0.5">${t.size} ${t.model}</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${t.props.map(p => `<span class="text-[11px] px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">${p}</span>`).join('')}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-neutral-100 flex items-end justify-between">
+            <div>
+              <div class="text-[11px] text-neutral-400">ราคาเริ่มต้น / เส้น</div>
+              <div class="text-xl font-black text-red-600">${t.price.toLocaleString()}.-</div>
+            </div>
+            <button onclick="pickToBill('${t.brand} ${t.model} ${t.size}', ${t.price})" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+              เลือกลงบิล
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function pickToBill(label, unitPrice) {
+      document.getElementById('bItem').value = label + ' (4 เส้น)';
+      document.getElementById('bPrice').value = unitPrice * 4;
+      calcBill();
+    }
+
+    // ==================== ระบบคิว & ออกบิล ====================
+    function switchView(mode) {
+      const isShop = mode === 'shop';
+      const shopEl = document.getElementById('shopView');
+      const custEl = document.getElementById('customerView');
+      shopEl.classList.toggle('hidden', !isShop);
+      custEl.classList.toggle('hidden', isShop);
+
+      const activeEl = isShop ? shopEl : custEl;
+      activeEl.classList.remove('view-smooth');
+      void activeEl.offsetWidth;
+      activeEl.classList.add('view-smooth');
+
+      document.getElementById('btnShop').className = isShop
+        ? 'px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white shadow transition'
+        : 'px-4 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-neutral-200 hover:bg-neutral-700 transition';
+      document.getElementById('btnCustomer').className = !isShop
+        ? 'px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white shadow transition'
+        : 'px-4 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-neutral-200 hover:bg-neutral-700 transition';
+    }
+
+    function sendCustomerForm() {
+      const name = document.getElementById('cName').value.trim();
+      const plate = document.getElementById('cPlate').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      if (!name || !plate || !phone) {
+        document.getElementById('cStatus').className = 'text-center text-sm text-rose-600 font-semibold';
+        document.getElementById('cStatus').innerText = 'กรุณากรอกชื่อจริง-นามสกุล ทะเบียนรถ และเบอร์ติดต่อให้ครบครับ';
+        return;
+      }
+
+      const queue = JSON.parse(localStorage.getItem(KEY_QUEUE) || '[]');
+      queue.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+        date: new Date().toLocaleDateString('th-TH'),
+        name,
+        plate,
+        phone,
+        idCard: document.getElementById('cIdCard').value.trim() || '-',
+        address: document.getElementById('cAddress').value.trim() || '-',
+        mileage: document.getElementById('cMileage').value.trim() || '-',
+        car: document.getElementById('cCar').value.trim() || '-',
+        note: document.getElementById('cNote').value.trim() || '-'
+      });
+      localStorage.setItem(KEY_QUEUE, JSON.stringify(queue));
+
+      ['cName', 'cPlate', 'cPhone', 'cIdCard', 'cAddress', 'cMileage', 'cCar', 'cNote'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('cStatus').className = 'text-center text-sm text-emerald-600 font-semibold';
+      document.getElementById('cStatus').innerText = 'ส่งข้อมูลประวัติลูกค้าไปที่เครื่องร้านเรียบร้อยแล้ว!';
+      renderQueue();
+    }
+
+    function useQueueItem(id) {
+      const queue = JSON.parse(localStorage.getItem(KEY_QUEUE) || '[]');
+      const item = queue.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('bName').value = item.name;
+      document.getElementById('bPlate').value = item.plate;
+      document.getElementById('bPhone').value = item.phone === '-' ? '' : item.phone;
+      document.getElementById('bIdCard').value = item.idCard === '-' ? '' : item.idCard;
+      document.getElementById('bAddress').value = item.address === '-' ? '' : item.address;
+      document.getElementById('bCar').value = `${item.car} / ${item.mileage} กม.`;
+      document.getElementById('bItem').value = item.note;
+    }
+
+    function clearQueue() {
+      localStorage.removeItem(KEY_QUEUE);
+      renderQueue();
+    }
+
+    function calcBill() {
+      const price = Number(document.getElementById('bPrice').value) || 0;
+      const trade = Number(document.getElementById('bTrade').value) || 0;
+      const net = Math.max(0, price - trade);
+      document.getElementById('bNet').innerText = net.toLocaleString() + ' บาท';
+      return net;
+    }
+
+    function saveBill() {
+      const net = calcBill();
+      const bills = JSON.parse(localStorage.getItem(KEY_BILLS) || '[]');
+      bills.unshift({
+        name: document.getElementById('bName').value.trim() || 'ลูกค้าทั่วไป',
+        plate: document.getElementById('bPlate').value.trim() || '-',
+        phone: document.getElementById('bPhone').value.trim() || '-',
+        item: document.getElementById('bItem').value.trim() || '-',
+        pay: document.getElementById('bPay').value,
+        net
+      });
+      localStorage.setItem(KEY_BILLS, JSON.stringify(bills));
+      document.getElementById('bPrice').value = 0;
+      document.getElementById('bTrade').value = 0;
+      calcBill();
+      renderBills();
+    }
+
+    function renderQueue() {
+      const queue = JSON.parse(localStorage.getItem(KEY_QUEUE) || '[]');
+      const box = document.getElementById('customerQueue');
+      if (!queue.length) {
+        box.innerHTML = '<div class="text-xs text-neutral-400 col-span-2">ยังไม่มีข้อมูลลูกค้าส่งเข้ามา ลองกดปุ่ม "ทดสอบเปิดหน้าลูกค้า" แล้วส่งข้อมูลดูครับ</div>';
+        return;
+      }
+      box.innerHTML = queue.map(q => `
+        <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-red-600">${q.name} • ทะเบียน ${q.plate}</span>
+              <span class="text-xs text-neutral-400 shrink-0">${q.date} ${q.time}</span>
+            </div>
+            <div class="text-xs text-neutral-700">โทร: ${q.phone} | บัตรฯ: ${q.idCard}</div>
+            <div class="text-xs text-neutral-600">ที่อยู่ปัจจุบัน: ${q.address}</div>
+            <div class="text-xs text-neutral-700">รถ/ไมล์: ${q.car} | ไมล์ ${q.mileage} กม.</div>
+            <div class="text-xs text-neutral-500">รายการ/ยี่ห้อ: ${q.note}</div>
+          </div>
+          <button onclick="useQueueItem(${q.id})" class="self-start text-xs bg-neutral-200 hover:bg-red-600 hover:text-white text-neutral-800 px-3 py-1.5 rounded-lg font-bold transition">
+            ดึงข้อมูลไปออกบิล
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderBills() {
+      const bills = JSON.parse(localStorage.getItem(KEY_BILLS) || '[]');
+      let cash = 0, transfer = 0, card = 0;
+      bills.forEach(b => {
+        if (b.pay === 'เงินสด') cash += b.net;
+        else if (b.pay === 'สแกนโอน') transfer += b.net;
+        else card += b.net;
+      });
+      document.getElementById('sumCash').innerText = cash.toLocaleString() + ' บาท';
+      document.getElementById('sumTransfer').innerText = transfer.toLocaleString() + ' บาท';
+      document.getElementById('sumCard').innerText = card.toLocaleString() + ' บาท';
+
+      document.getElementById('billHistory').innerHTML = bills.map(b => `
+        <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs flex justify-between items-center">
+          <div>
+            <div class="font-bold text-neutral-800">${b.name} (${b.plate})</div>
+            <div class="text-neutral-500">${b.item} • ${b.pay}</div>
+          </div>
+          <div class="font-bold text-red-600">${b.net.toLocaleString()} บ.</div>
+        </div>
+      `).join('');
+    }
+
+    // ถ้าสแกน QR เข้ามาด้วย ?view=customer ให้เปิดหน้าลูกค้าทันที
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('view') === 'customer') {
+      switchView('customer');
+    }
+
+    const savedQrUrl = localStorage.getItem(KEY_QR_URL) || '';
+    document.getElementById('qrUrlInput').value = savedQrUrl;
+    updateQRCode();
+    buildDropdownLists();
+    renderCatalog();
+    renderQueue();
+    renderBills();
+  </script>
+</body>
+</html>
